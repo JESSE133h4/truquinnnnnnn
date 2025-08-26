@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Truco</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0f4c3a, #2d8659);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .manilha {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .opponent-hand {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .card-back {
+            width: 80px;
+            height: 120px;
+            background: linear-gradient(45deg, #8b4513, #a0522d);
+            border: 2px solid #654321;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #f4e4bc;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .table {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 140px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+        }
+        
+        .played-card {
+            width: 80px;
+            height: 120px;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: black;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .played-card.red {
+            color: #dc143c;
+        }
+        
+        .player-hand {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .card {
+            width: 80px;
+            height: 120px;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: black;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+        }
+        
+        .card.red {
+            color: #dc143c;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn.accept {
+            background: linear-gradient(45deg, #28a745, #20c997);
+        }
+        
+        .btn.refuse {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+        }
+        
+        .btn.increase {
+            background: linear-gradient(45deg, #6f42c1, #e83e8c);
+        }
+        
+        .message {
+            background: rgba(0,0,0,0.4);
+            padding: 15px 30px;
+            border-radius: 25px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .round-info {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        
+        .suit-symbol {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .truco-dialog {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            border: 2px solid #ff6b35;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .truco-dialog h3 {
+            margin-bottom: 20px;
+            color: #ff6b35;
+            font-size: 24px;
+        }
+        
+        .truco-options {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        @keyframes cardFlip {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(90deg); }
+            100% { transform: rotateY(0deg); }
+        }
+        
+        .card-flip {
+            animation: cardFlip 0.6s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🃏 BRAZINO 777 😈 🃏</h1>
+        <div class="score">
+            <div>Você: <span id="playerScore">0</span></div>
+            <div>Oponente: <span id="opponentScore">0</span></div>
+        </div>
+        <div class="round-info">
+            <div>Rodada: <span id="roundNumber">1</span>/3</div>
+            <div>Pontos da Mão: <span id="handPoints">1</span></div>
+        </div>
+        <div class="manilha">
+            olha o vira: <span id="manilha">-</span>
+        </div>
+    </div>
+
+    <div class="game-area">
+        <div class="opponent-hand" id="opponentHand">
+            <div class="card-back">TRUCO</div>
+            <div class="card-back">TRUCO</div>
+            <div class="card-back">TRUCO</div>
+        </div>
+
+        <div class="table" id="table">
+            <div style="text-align: center; color: #ccc;">Mesa de Jogo</div>
+        </div>
+
+        <div class="player-hand" id="playerHand">
+        </div>
+    </div>
+
+    <div class="message" id="message">Escolha uma carta para jogar</div>
+
+    <div class="controls">
+        <button class="btn" id="trucoBtn" onclick="pedirTruco()">TRUCO!</button>
+        <button class="btn accept" id="aceitarBtn" onclick="aceitarTruco()" style="display:none;">ACEITAR</button>
+        <button class="btn refuse" id="recusarBtn" onclick="recusarTruco()" style="display:none;">RECUSAR</button>
+        <button class="btn increase" id="aumentarBtn" onclick="aumentarTruco()" style="display:none;">SEIS!</button>
+        <button class="btn" id="newGameBtn" onclick="novoJogo()" style="display:none;">NOVO JOGO</button>
+    </div>
+
+    <!-- Dialog para truco do oponente -->
+    <div class="truco-dialog" id="trucoDialog">
+        <h3 id="trucoDialogTitle">Oponente pediu TRUCO!</h3>
+        <div class="truco-options">
+            <button class="btn accept" onclick="aceitarTrucoOponente()">ACEITAR</button>
+            <button class="btn refuse" onclick="recusarTrucoOponente()">RECUSAR</button>
+            <button class="btn increase" id="aumentarDialogBtn" onclick="aumentarTrucoDialog()" style="display:none;">SEIS!</button>
+        </div>
+    </div>
+
+    <script>
+        // Definição das cartas e valores
+        const naipes = ['♠', '♥', '♦', '♣'];
+        const valores = ['4', '5', '6', '7', 'Q', 'J', 'K', '1', '2', '3'];
+        const nomes = {
+            '4': '4', '5': '5', '6': '6', '7': '7',
+            'Q': 'Q', 'J': 'J', 'K': 'K', '1': '1',
+            '2': '2', '3': '3'
+        };
+
+        let baralho = [];
+        let playerHand = [];
+        let opponentHand = [];
+        let vira = null;
+        let manilhas = [];
+        let mesa = [];
+        let rodada = 1;
+        let playerScore = 0;
+        let opponentScore = 0;
+        let handPoints = 1;
+        let trucoState = 'none'; // none, pedido_player, pedido_opponent, aceito
+        let playerTurn = true;
+        let roundWins = { player: 0, opponent: 0 };
+        let lastTrucoAsker = null; // quem pediu o último truco
+        let gameBlocked = false; // bloqueia o jogo durante truco
+
+        function criarBaralho() {
+            baralho = [];
+            for (let naipe of naipes) {
+                for (let valor of valores) {
+                    baralho.push({ valor, naipe, nome: nomes[valor] });
+                }
+            }
+        }
+
+        function embaralhar(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function distribuirCartas() {
+            embaralhar(baralho);
+            playerHand = baralho.slice(0, 3);
+            opponentHand = baralho.slice(3, 6);
+            vira = baralho[6];
+            
+            // Determinar manilhas
+            const viraIndex = valores.indexOf(vira.valor);
+            const manilhaValor = valores[(viraIndex + 1) % valores.length];
+            manilhas = [manilhaValor + '♠', manilhaValor + '♣', manilhaValor + '♥', manilhaValor + '♦'];
+            
+            document.getElementById('manilha').textContent = vira.nome + ' ' + vira.naipe + ' (Manilha: ' + nomes[manilhaValor] + ')';
+        }
+
+        function valorCarta(carta) {
+            const cartaStr = carta.valor + carta.naipe;
+            
+            // Manilhas (valor 13-16)
+            if (manilhas.includes(cartaStr)) {
+                return 13 + manilhas.indexOf(cartaStr);
+            }
+            
+            // Cartas normais (valor 0-9)
+            return valores.indexOf(carta.valor);
+        }
+
+        function renderizarMaoJogador() {
+            const container = document.getElementById('playerHand');
+            container.innerHTML = '';
+            
+            playerHand.forEach((carta, index) => {
+                const cartaEl = document.createElement('div');
+                cartaEl.className = 'card' + (carta.naipe === '♥' || carta.naipe === '♦' ? ' red' : '');
+                cartaEl.innerHTML = `
+                    <div class="suit-symbol">${carta.naipe}</div>
+                    <div>${carta.nome}</div>
+                `;
+                cartaEl.onclick = () => jogarCarta(index);
+                container.appendChild(cartaEl);
+            });
+        }
+
+        function jogarCarta(index) {
+            if (!playerTurn || mesa.length >= 2 || gameBlocked) return;
+            
+            const carta = playerHand.splice(index, 1)[0];
+            mesa.push({ carta, jogador: 'player' });
+            
+            atualizarMesa();
+            renderizarMaoJogador();
+            
+            playerTurn = false;
+            
+            if (mesa.length === 1) {
+                // Oponente pode pedir truco antes de jogar (20% de chance)
+                if (Math.random() < 0.2 && trucoState === 'none' && handPoints < 12) {
+                    setTimeout(() => oponentePedeTruco(), 1500);
+                } else {
+                    setTimeout(oponenteJoga, 1000);
+                }
+            } else {
+                setTimeout(avaliarRodada, 1000);
+            }
+        }
+
+        function oponenteJoga() {
+            if (opponentHand.length === 0 || gameBlocked) return;
+            
+            // IA simples: joga carta aleatória
+            const index = Math.floor(Math.random() * opponentHand.length);
+            const carta = opponentHand.splice(index, 1)[0];
+            mesa.push({ carta, jogador: 'opponent' });
+            
+            atualizarMesa();
+            atualizarMaoOponente();
+            
+            if (mesa.length === 2) {
+                setTimeout(avaliarRodada, 1000);
+            } else {
+                playerTurn = true;
+                // Oponente pode pedir truco após jogar (15% de chance)
+                if (Math.random() < 0.15 && trucoState === 'none' && handPoints < 12 && mesa.length === 1) {
+                    setTimeout(() => oponentePedeTruco(), 1500);
+                }
+            }
+        }
+
+        function atualizarMesa() {
+            const container = document.getElementById('table');
+            container.innerHTML = '';
+            
+            mesa.forEach(({ carta, jogador }) => {
+                const cartaEl = document.createElement('div');
+                cartaEl.className = 'played-card' + (carta.naipe === '♥' || carta.naipe === '♦' ? ' red' : '');
+                cartaEl.innerHTML = `
+                    <div class="suit-symbol">${carta.naipe}</div>
+                    <div>${carta.nome}</div>
+                `;
+                cartaEl.style.marginTop = jogador === 'opponent' ? '0' : '20px';
+                container.appendChild(cartaEl);
+            });
+        }
+
+        function atualizarMaoOponente() {
+            const container = document.getElementById('opponentHand');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < opponentHand.length; i++) {
+                const cartaEl = document.createElement('div');
+                cartaEl.className = 'card-back';
+                cartaEl.textContent = 'TRUCO';
+                container.appendChild(cartaEl);
+            }
+        }
+
+        function avaliarRodada() {
+            if (mesa.length !== 2) return;
+            
+            const [carta1, carta2] = mesa;
+            const valor1 = valorCarta(carta1.carta);
+            const valor2 = valorCarta(carta2.carta);
+            
+            let vencedor = '';
+            if (valor1 > valor2) {
+                vencedor = carta1.jogador === 'player' ? 'Você' : 'Oponente';
+                roundWins[carta1.jogador === 'player' ? 'player' : 'opponent']++;
+            } else if (valor2 > valor1) {
+                vencedor = carta2.jogador === 'player' ? 'Você' : 'Oponente';
+                roundWins[carta2.jogador === 'player' ? 'player' : 'opponent']++;
+            } else {
+                vencedor = 'Empate';
+            }
+            
+            document.getElementById('message').textContent = `Rodada ${rodada}: ${vencedor} ganhou!`;
+            
+            mesa = [];
+            rodada++;
+            document.getElementById('roundNumber').textContent = rodada;
+            
+            setTimeout(() => {
+                atualizarMesa();
+                
+                if (rodada > 3 || roundWins.player >= 2 || roundWins.opponent >= 2) {
+                    finalizarMao();
+                } else {
+                    playerTurn = vencedor === 'Você' || vencedor === 'Empate';
+                    document.getElementById('message').textContent = 
+                        playerTurn ? 'Sua vez de jogar' : 'Oponente vai jogar';
+                    
+                    if (!playerTurn) {
+                        setTimeout(oponenteJoga, 1000);
+                    }
+                }
+            }, 2000);
+        }
+
+        function finalizarMao() {
+            let vencedorMao = '';
+            if (roundWins.player > roundWins.opponent) {
+                playerScore += handPoints;
+                vencedorMao = 'Você';
+            } else if (roundWins.opponent > roundWins.player) {
+                opponentScore += handPoints;
+                vencedorMao = 'Oponente';
+            }
+            
+            document.getElementById('playerScore').textContent = playerScore;
+            document.getElementById('opponentScore').textContent = opponentScore;
+            
+            if (playerScore >= 12 || opponentScore >= 12) {
+                document.getElementById('message').textContent = 
+                    `🎉 ${playerScore >= 12 ? 'VOCÊ GANHOU' : 'OPONENTE GANHOU'} O JOGO! 🎉`;
+                document.getElementById('newGameBtn').style.display = 'inline-block';
+            } else {
+                document.getElementById('message').textContent = 
+                    `${vencedorMao} ganhou a mão! Nova mão começando...`;
+                setTimeout(novaMao, 3000);
+            }
+        }
+
+        function pedirTruco() {
+            if (handPoints >= 12 || gameBlocked) return;
+            
+            trucoState = 'pedido_player';
+            lastTrucoAsker = 'player';
+            gameBlocked = true;
+            
+            const nextPoints = handPoints === 1 ? 3 : handPoints === 3 ? 6 : 9;
+            const trucoName = handPoints === 1 ? 'TRUCO' : handPoints === 3 ? 'SEIS' : 'NOVE';
+            
+            document.getElementById('message').textContent = `Você pediu ${trucoName}! Aguardando resposta...`;
+            document.getElementById('trucoBtn').style.display = 'none';
+            
+            // Oponente decide (IA)
+            setTimeout(() => {
+                const decision = Math.random();
+                if (decision > 0.6) {
+                    // Oponente aceita
+                    aceitarTrucoIA();
+                } else {
+                    // Oponente recusa
+                    recusarTrucoIA();
+                }
+            }, 2000);
+        }
+
+        function aceitarTrucoIA() {
+            trucoState = 'aceito';
+            gameBlocked = false;
+            
+            const nextPoints = handPoints === 1 ? 3 : handPoints === 3 ? 6 : 9;
+            handPoints = nextPoints;
+            document.getElementById('handPoints').textContent = handPoints;
+            
+            document.getElementById('message').textContent = 'Oponente aceitou o TRUCO! Continue jogando!';
+            atualizarBotaoTruco();
+        }
+
+        function recusarTrucoIA() {
+            const pontosGanhos = handPoints === 1 ? 1 : handPoints === 3 ? 3 : 6;
+            playerScore += pontosGanhos;
+            document.getElementById('playerScore').textContent = playerScore;
+            document.getElementById('message').textContent = 'Oponente recusou o TRUCO! Você ganhou a mão!';
+            
+            setTimeout(() => {
+                if (playerScore >= 12) {
+                    finalizarMao();
+                } else {
+                    novaMao();
+                }
+            }, 2000);
+        }
+
+        function oponentePedeTruco() {
+            if (handPoints >= 12 || gameBlocked) return;
+            
+            trucoState = 'pedido_opponent';
+            lastTrucoAsker = 'opponent';
+            gameBlocked = true;
+            
+            const trucoName = handPoints === 1 ? 'TRUCO' : handPoints === 3 ? 'SEIS' : 'NOVE';
+            
+            // Mostra botões de aceitar/recusar na interface principal
+            document.getElementById('aceitarBtn').style.display = 'inline-block';
+            document.getElementById('recusarBtn').style.display = 'inline-block';
+            document.getElementById('trucoBtn').style.display = 'none';
+            
+            document.getElementById('message').textContent = `🔥 Oponente pediu ${trucoName}! O que você faz? 🔥`;
+        }
+
+        function aceitarTrucoOponente() {
+            trucoState = 'aceito';
+            gameBlocked = false;
+            
+            const nextPoints = handPoints === 1 ? 3 : handPoints === 3 ? 6 : 9;
+            handPoints = nextPoints;
+            document.getElementById('handPoints').textContent = handPoints;
+            
+            document.getElementById('trucoDialog').style.display = 'none';
+            document.getElementById('message').textContent = 'Você aceitou! Continue jogando!';
+            
+            // Atualiza botão de truco do jogador
+            atualizarBotaoTruco();
+        }
+
+        function recusarTrucoOponente() {
+            const pontosGanhos = handPoints === 1 ? 1 : handPoints === 3 ? 3 : 6;
+            opponentScore += pontosGanhos;
+            document.getElementById('opponentScore').textContent = opponentScore;
+            document.getElementById('trucoDialog').style.display = 'none';
+            document.getElementById('message').textContent = 'Você recusou! Oponente ganhou a mão!';
+            
+            setTimeout(() => {
+                if (opponentScore >= 12) {
+                    finalizarMao();
+                } else {
+                    novaMao();
+                }
+            }, 2000);
+        }
+
+        function aumentarTrucoDialog() {
+            const currentPoints = handPoints;
+            const nextPoints = currentPoints === 1 ? 6 : currentPoints === 3 ? 9 : 12;
+            
+            trucoState = 'pedido_player';
+            lastTrucoAsker = 'player';
+            
+            document.getElementById('trucoDialog').style.display = 'none';
+            
+            const trucoName = nextPoints === 6 ? 'SEIS' : nextPoints === 9 ? 'NOVE' : 'DOZE';
+            document.getElementById('message').textContent = `Você aumentou para ${trucoName}! Aguardando resposta...`;
+            
+            // Oponente decide sobre o aumento
+            setTimeout(() => {
+                const decision = Math.random();
+                if (decision > 0.6 && nextPoints < 12) {
+                    // Oponente aumenta mais
+                    aumentarTrucoOponente();
+                } else if (decision > 0.3) {
+                    // Oponente aceita
+                    handPoints = nextPoints;
+                    document.getElementById('handPoints').textContent = handPoints;
+                    trucoState = 'aceito';
+                    gameBlocked = false;
+                    document.getElementById('message').textContent = 'Oponente aceitou o aumento! Continue jogando!';
+                    atualizarBotaoTruco();
+                } else {
+                    // Oponente recusa
+                    const pontosGanhos = currentPoints === 1 ? 1 : currentPoints === 3 ? 3 : 6;
+                    playerScore += pontosGanhos;
+                    document.getElementById('playerScore').textContent = playerScore;
+                    document.getElementById('message').textContent = 'Oponente recusou o aumento! Você ganhou a mão!';
+                    
+                    setTimeout(() => {
+                        if (playerScore >= 12) {
+                            finalizarMao();
+                        } else {
+                            novaMao();
+                        }
+                    }, 2000);
+                }
+            }, 2000);
+        }
+
+        function aumentarTrucoOponente() {
+            const currentPoints = handPoints;
+            const nextPoints = currentPoints === 1 ? 6 : currentPoints === 3 ? 9 : 12;
+            
+            trucoState = 'pedido_opponent';
+            lastTrucoAsker = 'opponent';
+            
+            const trucoName = nextPoints === 6 ? 'SEIS' : nextPoints === 9 ? 'NOVE' : 'DOZE';
+            
+            document.getElementById('trucoDialogTitle').textContent = `Oponente aumentou para ${trucoName}!`;
+            document.getElementById('trucoDialog').style.display = 'block';
+            
+            // Atualiza botão de aumento no dialog
+            if (nextPoints < 12) {
+                const aumentarBtn = document.getElementById('aumentarDialogBtn');
+                aumentarBtn.style.display = 'inline-block';
+                aumentarBtn.textContent = nextPoints === 6 ? 'NOVE!' : 'DOZE!';
+            } else {
+                document.getElementById('aumentarDialogBtn').style.display = 'none';
+            }
+            
+            document.getElementById('message').textContent = `Oponente aumentou para ${trucoName}! Escolha sua resposta.`;
+        }
+
+        function aumentarTruco() {
+            if (handPoints >= 12 || gameBlocked || trucoState !== 'aceito') return;
+            
+            const nextPoints = handPoints === 3 ? 6 : handPoints === 6 ? 9 : 12;
+            const trucoName = nextPoints === 6 ? 'SEIS' : nextPoints === 9 ? 'NOVE' : 'DOZE';
+            
+            trucoState = 'pedido_player';
+            lastTrucoAsker = 'player';
+            gameBlocked = true;
+            
+            document.getElementById('message').textContent = `Você pediu ${trucoName}! Aguardando resposta...`;
+            document.getElementById('aumentarBtn').style.display = 'none';
+            
+            // Oponente decide
+            setTimeout(() => {
+                const decision = Math.random();
+                if (decision > 0.6 && nextPoints < 12) {
+                    // Oponente aumenta mais
+                    aumentarTrucoOponente();
+                } else if (decision > 0.3) {
+                    // Oponente aceita
+                    handPoints = nextPoints;
+                    document.getElementById('handPoints').textContent = handPoints;
+                    trucoState = 'aceito';
+                    gameBlocked = false;
+                    document.getElementById('message').textContent = 'Oponente aceitou! Continue jogando!';
+                    atualizarBotaoTruco();
+                } else {
+                    // Oponente recusa
+                    const pontosGanhos = handPoints === 3 ? 3 : handPoints === 6 ? 6 : 9;
+                    playerScore += pontosGanhos;
+                    document.getElementById('playerScore').textContent = playerScore;
+                    document.getElementById('message').textContent = 'Oponente recusou! Você ganhou a mão!';
+                    
+                    setTimeout(() => {
+                        if (playerScore >= 12) {
+                            finalizarMao();
+                        } else {
+                            novaMao();
+                        }
+                    }, 2000);
+                }
+            }, 2000);
+        }
+
+        function atualizarBotaoTruco() {
+            const trucoBtn = document.getElementById('trucoBtn');
+            const aumentarBtn = document.getElementById('aumentarBtn');
+            
+            if (trucoState === 'none' && handPoints < 12) {
+                trucoBtn.style.display = 'inline-block';
+                trucoBtn.textContent = 'TRUCO!';
+                aumentarBtn.style.display = 'none';
+            } else if (trucoState === 'aceito' && handPoints < 12) {
+                trucoBtn.style.display = 'none';
+                aumentarBtn.style.display = 'inline-block';
+                aumentarBtn.textContent = handPoints === 3 ? 'SEIS!' : handPoints === 6 ? 'NOVE!' : 'DOZE!';
+            } else {
+                trucoBtn.style.display = 'none';
+                aumentarBtn.style.display = 'none';
+            }
+        }
+
+        function novaMao() {
+            // Reset para nova mão
+            roundWins = { player: 0, opponent: 0 };
+            rodada = 1;
+            handPoints = 1;
+            trucoState = 'none';
+            mesa = [];
+            playerTurn = true;
+            gameBlocked = false;
+            lastTrucoAsker = null;
+            
+            document.getElementById('roundNumber').textContent = rodada;
+            document.getElementById('handPoints').textContent = handPoints;
+            document.getElementById('trucoBtn').style.display = 'inline-block';
+            document.getElementById('trucoBtn').textContent = 'TRUCO!';
+            document.getElementById('aceitarBtn').style.display = 'none';
+            document.getElementById('recusarBtn').style.display = 'none';
+            document.getElementById('aumentarBtn').style.display = 'none';
+            document.getElementById('trucoDialog').style.display = 'none';
+            document.getElementById('message').textContent = 'Nova mão! Escolha uma carta para jogar';
+            
+            criarBaralho();
+            distribuirCartas();
+            renderizarMaoJogador();
+            atualizarMaoOponente();
+            atualizarMesa();
+        }
+
+        function novoJogo() {
+            playerScore = 0;
+            opponentScore = 0;
+            document.getElementById('playerScore').textContent = playerScore;
+            document.getElementById('opponentScore').textContent = opponentScore;
+            document.getElementById('newGameBtn').style.display = 'none';
+            novaMao();
+        }
+
+        // Inicializar jogo
+        criarBaralho();
+        distribuirCartas();
+        renderizarMaoJogador();
+        atualizarMaoOponente();
+    </script>
+</body>
+</html>
